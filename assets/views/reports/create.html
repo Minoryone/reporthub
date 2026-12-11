@@ -1,0 +1,51 @@
+{% extends "app.html" %}
+{% block title %}Report{% endblock title %}
+{% block topbar %}Report{% endblock topbar %}
+
+{% block content %}
+<header>
+    <h1>Report</h1>
+    <p class="muted">Ini ada website untuk mengatasi masalah Anda. Tulis di bawah dengan lengkap dan akan kami kerjakan secepatnya.</p>
+</header>
+
+{% if success %}<div class="alert success">{{ success }}</div>{% endif %}
+{% if warning %}<div class="alert error">{{ warning }}</div>{% endif %}
+
+<form method="POST" action="/report" class="panel">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+
+    <label for="website">Pilih website</label>
+    <select id="website" name="website">
+        {% for site in websites %}
+            <option value="{{ site }}" {% if old.website == site %}selected{% endif %}>{{ site }}</option>
+        {% endfor %}
+    </select>
+    {% if errors.website %}<small>{{ errors.website }}</small>{% endif %}
+
+    <label for="name">Nama</label>
+    <input id="name" name="name" value="{{ old.name }}" placeholder="contoh: Budi Santoso" maxlength="100" required>
+    {% if errors.name %}<small>{{ errors.name }}</small>{% endif %}
+
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" value="{{ old.email }}" placeholder="contoh: namaanda@gmail.com" maxlength="150" pattern=".+@[Gg][Mm][Aa][Ii][Ll]\.[Cc][Oo][Mm]" title="Gunakan alamat email @gmail.com" required>
+    {% if errors.email %}<small>{{ errors.email }}</small>{% else %}<small class="hint">Hanya alamat @gmail.com</small>{% endif %}
+
+    <label for="title">Fitur/Bug</label>
+    <input id="title" name="title" value="{{ old.title }}" placeholder="contoh: Tombol bayar dengan QRIS" maxlength="150" required>
+    {% if errors.title %}<small>{{ errors.title }}</small>{% endif %}
+
+    <label for="priority">Prioritas</label>
+    <select id="priority" name="priority">
+        {% for level in ["Rendah", "Sedang", "Tinggi"] %}
+            <option {% if old.priority == level %}selected{% endif %}>{{ level }}</option>
+        {% endfor %}
+    </select>
+    {% if errors.priority %}<small>{{ errors.priority }}</small>{% endif %}
+
+    <label for="description">Deskripsikan Fitur/Bug</label>
+    <textarea id="description" name="description" rows="7" maxlength="5000" placeholder="Jelaskan fitur atau bug-nya selengkap mungkin..." required>{{ old.description }}</textarea>
+    {% if errors.description %}<small>{{ errors.description }}</small>{% endif %}
+
+    <button type="submit" class="btn">Kirim report</button>
+</form>
+{% endblock content %}

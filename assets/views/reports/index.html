@@ -1,0 +1,59 @@
+{% extends "app.html" %}
+{% block title %}Log Report{% endblock title %}
+{% block topbar %}Log Report{% endblock topbar %}
+
+{% block content %}
+<header>
+    <h1>Log Report</h1>
+    <p class="muted">Semua report yang sudah dikirim ke admin.</p>
+</header>
+
+{% if success %}<div class="alert success">{{ success }}</div>{% endif %}
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Waktu</th><th>Website</th><th>Fitur/Bug</th><th>Prioritas</th>
+                <th>Nama</th><th>Email</th><th>Status</th><th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reports %}
+                <tr>
+                    <td class="nowrap">{{ r.waktu }}</td>
+                    <td>{{ r.website }}</td>
+                    <td>
+                        <b>{{ r.title }}</b>
+                        <details>
+                            <summary>Lihat deskripsi</summary>
+                            <p>{{ r.description }}</p>
+                        </details>
+                    </td>
+                    <td><span class="badge p-{{ r.priority | lower }}">{{ r.priority }}</span></td>
+                    <td>{% if r.name %}{{ r.name }}{% else %}-{% endif %}</td>
+                    <td>{% if r.email %}{{ r.email }}{% else %}-{% endif %}</td>
+                    <td>
+                        {% if r.done %}<span class="badge ok">Selesai</span>{% else %}<span class="badge wait">Menunggu</span>{% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="/log-report/{{ r.id }}/selesai">
+                            <input type="hidden" name="csrf" value="{{ csrf }}">
+                            <button type="submit" class="mini">{% if r.done %}Buka lagi{% else %}Tandai selesai{% endif %}</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="empty">Belum ada report.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if has_prev or has_next %}
+    <div class="pager">
+        {% if has_prev %}<a href="/log-report?page={{ page - 1 }}">&larr; Sebelumnya</a>{% else %}<span>&larr; Sebelumnya</span>{% endif %}
+        {% if has_next %}<a href="/log-report?page={{ page + 1 }}">Berikutnya &rarr;</a>{% else %}<span>Berikutnya &rarr;</span>{% endif %}
+    </div>
+{% endif %}
+{% endblock content %}

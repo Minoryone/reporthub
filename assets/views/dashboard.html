@@ -1,0 +1,49 @@
+{% extends "app.html" %}
+{% block title %}Dashboard{% endblock title %}
+{% block topbar %}Dashboard{% endblock topbar %}
+
+{% block content %}
+<div class="page-head">
+    <header>
+        <h1>Halo, {{ user_name }}</h1>
+        <p class="muted">Ringkasan report yang masuk ke ReportHub.</p>
+    </header>
+    <a class="btn inline" href="/report">+ Buat report</a>
+</div>
+
+<section class="stats">
+    <div class="stat"><span>Total report</span><b>{{ stats.total }}</b></div>
+    <div class="stat"><span>Selesai</span><b class="ok">{{ stats.done }}</b></div>
+    <div class="stat"><span>Menunggu</span><b class="wait">{{ stats.pending }}</b></div>
+</section>
+
+<section class="charts">
+    <div class="card">
+        <h2>Report masuk</h2>
+        <p class="muted">7 hari terakhir</p>
+        <div class="bars">
+            {% for bar in bars %}
+                <div class="bar">
+                    <div class="track">
+                        <b>{{ bar.count }}</b>
+                        <i class="{% if bar.count == 0 %}zero{% endif %}" style="height: {{ bar.pct }}%"></i>
+                    </div>
+                    <span class="lbl">{{ bar.label }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Report selesai</h2>
+        <p class="muted">Dibandingkan dengan yang masih menunggu</p>
+        <div class="donut" style="--p: {{ stats.done_pct }}">
+            <div><b>{{ stats.done_pct }}%</b><span>selesai</span></div>
+        </div>
+        <ul class="legend">
+            <li><i class="dot ok"></i> Selesai <b>{{ stats.done }}</b></li>
+            <li><i class="dot gray"></i> Menunggu <b>{{ stats.pending }}</b></li>
+        </ul>
+    </div>
+</section>
+{% endblock content %}
